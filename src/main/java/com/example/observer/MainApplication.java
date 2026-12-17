@@ -24,8 +24,10 @@ public class MainApplication extends Application {
         Label title = new Label("СЕРВЕР ЛОКАЛЬНОГО ВРЕМЕНИ"); title.getStyleClass().add("title");
         Button start = new Button("Запустить"), stop = new Button("Остановить"), reset = new Button("Обнулить");
         start.getStyleClass().add("start-button"); stop.getStyleClass().add("stop-button"); reset.getStyleClass().add("reset-button");
-        start.setOnAction(e -> { timeServer.start(); updateStatus(); });
-        stop.setOnAction(e -> { timeServer.stop(); updateStatus(); });
+        start.setOnAction(e -> {
+            timeServer.start(); updateStatus(); });
+        stop.setOnAction(e -> {
+            timeServer.stop(); updateStatus(); });
         reset.setOnAction(e -> timeServer.reset());
         HBox controls = new HBox(12, start, stop, reset, statusLabel); controls.setAlignment(Pos.CENTER);
         VBox top = new VBox(10, title, controls); top.setAlignment(Pos.CENTER); top.setPadding(new Insets(22)); top.getStyleClass().add("top-panel");
@@ -39,21 +41,30 @@ public class MainApplication extends Application {
         Label seconds = new Label("00 с"); seconds.getStyleClass().add("time-value"); Label text = new Label("Ожидание запуска сервера"); text.setWrapText(true);
         TimePanelObserver observer = new TimePanelObserver(seconds, text);
         timeServer.attach(observer);
-        return card("КОМПОНЕНТ 1", "Текстовый индикатор", seconds, text, null, deviceControls(observer::start, observer::stop));
+        return card("КОМПОНЕНТ 1", "Текстовый индикатор", seconds, text, null, deviceControls(
+                () -> { timeServer.attach(observer); observer.start(); },
+                () -> { observer.reset(); observer.stop(); timeServer.detach(observer); }
+        ));
     }
     private VBox createMusicCard() {
         Circle disc = new Circle(45, Color.web("#34495e")); disc.setStroke(Color.web("#f9e79f")); disc.setStrokeWidth(5);
         Circle middle = new Circle(12, Color.web("#ecf0f1")); Pane picture = new Pane(disc, middle); disc.setCenterX(82); disc.setCenterY(60); middle.setCenterX(82); middle.setCenterY(60); picture.setPrefSize(165, 120);
         Label text = new Label("Клип будет запускаться через 7 секунд"); text.setWrapText(true); MusicPanelObserver observer = new MusicPanelObserver(disc, text); timeServer.attach(observer);
         Slider slider = slider(3, 12, 7, 3); slider.valueProperty().addListener((o, a, b) -> observer.setPeriod(b.intValue()));
-        return card("КОМПОНЕНТ 2", "Музыкальный сигнал", picture, text, slider, deviceControls(observer::start, observer::stop));
+        return card("КОМПОНЕНТ 2", "Музыкальный сигнал", picture, text, slider, deviceControls(
+                () -> { timeServer.attach(observer); observer.start(); },
+                () -> { observer.reset(); observer.stop(); timeServer.detach(observer); }
+        ));
     }
     private VBox createMotionCard() {
         Rectangle road = new Rectangle(210, 8, Color.web("#566573")); road.setArcWidth(8); road.setArcHeight(8); road.setX(16); road.setY(100);
         Polygon arrow = new Polygon(18, 82, 54, 105, 18, 128, 27, 105); arrow.setFill(Color.web("#e74c3c")); Pane picture = new Pane(road, arrow); picture.setPrefSize(245, 120);
         Label text = new Label("Анимация повторяется через 20 секунд"); text.setWrapText(true); MotionPanelObserver observer = new MotionPanelObserver(arrow, text); timeServer.attach(observer);
         Slider slider = slider(10, 30, 20, 5); slider.valueProperty().addListener((o, a, b) -> observer.setPeriod(b.intValue()));
-        return card("КОМПОНЕНТ 3", "Анимация движения", picture, text, slider, deviceControls(observer::start, observer::stop));
+        return card("КОМПОНЕНТ 3", "Анимация движения", picture, text, slider, deviceControls(
+                () -> { timeServer.attach(observer); observer.start(); },
+                () -> { observer.reset(); observer.stop(); timeServer.detach(observer); }
+        ));
     }
     private Slider slider(int min, int max, int value, int tick) { Slider slider = new Slider(min, max, value); slider.setShowTickLabels(true); slider.setShowTickMarks(true); slider.setMajorTickUnit(tick); return slider; }
     private HBox deviceControls(Runnable startAction, Runnable stopAction) {
