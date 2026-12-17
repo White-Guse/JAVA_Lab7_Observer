@@ -37,26 +37,40 @@ public class MainApplication extends Application {
     }
     private VBox createTimeCard() {
         Label seconds = new Label("00 с"); seconds.getStyleClass().add("time-value"); Label text = new Label("Ожидание запуска сервера"); text.setWrapText(true);
-        timeServer.attach(new TimePanelObserver(seconds, text)); return card("КОМПОНЕНТ 1", "Текстовый индикатор", seconds, text, null);
+        TimePanelObserver observer = new TimePanelObserver(seconds, text);
+        timeServer.attach(observer);
+        return card("КОМПОНЕНТ 1", "Текстовый индикатор", seconds, text, null, deviceControls(observer::start, observer::stop));
     }
     private VBox createMusicCard() {
         Circle disc = new Circle(45, Color.web("#34495e")); disc.setStroke(Color.web("#f9e79f")); disc.setStrokeWidth(5);
         Circle middle = new Circle(12, Color.web("#ecf0f1")); Pane picture = new Pane(disc, middle); disc.setCenterX(82); disc.setCenterY(60); middle.setCenterX(82); middle.setCenterY(60); picture.setPrefSize(165, 120);
         Label text = new Label("Клип будет запускаться через 7 секунд"); text.setWrapText(true); MusicPanelObserver observer = new MusicPanelObserver(disc, text); timeServer.attach(observer);
         Slider slider = slider(3, 12, 7, 3); slider.valueProperty().addListener((o, a, b) -> observer.setPeriod(b.intValue()));
-        return card("КОМПОНЕНТ 2", "Музыкальный сигнал", picture, text, slider);
+        return card("КОМПОНЕНТ 2", "Музыкальный сигнал", picture, text, slider, deviceControls(observer::start, observer::stop));
     }
     private VBox createMotionCard() {
         Rectangle road = new Rectangle(210, 8, Color.web("#566573")); road.setArcWidth(8); road.setArcHeight(8); road.setX(16); road.setY(100);
         Polygon arrow = new Polygon(18, 82, 54, 105, 18, 128, 27, 105); arrow.setFill(Color.web("#e74c3c")); Pane picture = new Pane(road, arrow); picture.setPrefSize(245, 120);
         Label text = new Label("Анимация повторяется через 20 секунд"); text.setWrapText(true); MotionPanelObserver observer = new MotionPanelObserver(arrow, text); timeServer.attach(observer);
         Slider slider = slider(10, 30, 20, 5); slider.valueProperty().addListener((o, a, b) -> observer.setPeriod(b.intValue()));
-        return card("КОМПОНЕНТ 3", "Анимация движения", picture, text, slider);
+        return card("КОМПОНЕНТ 3", "Анимация движения", picture, text, slider, deviceControls(observer::start, observer::stop));
     }
     private Slider slider(int min, int max, int value, int tick) { Slider slider = new Slider(min, max, value); slider.setShowTickLabels(true); slider.setShowTickMarks(true); slider.setMajorTickUnit(tick); return slider; }
-    private VBox card(String title, String subtitle, javafx.scene.Node picture, Label text, Slider slider) {
+    private HBox deviceControls(Runnable startAction, Runnable stopAction) {
+        Button start = new Button("Включить");
+        Button stop = new Button("Выключить");
+        start.getStyleClass().add("device-start");
+        stop.getStyleClass().add("device-stop");
+        start.setOnAction(event -> startAction.run());
+        stop.setOnAction(event -> stopAction.run());
+        HBox controls = new HBox(8, start, stop);
+        controls.setAlignment(Pos.CENTER);
+        return controls;
+    }
+
+    private VBox card(String title, String subtitle, javafx.scene.Node picture, Label text, Slider slider, HBox deviceControls) {
         Label heading = new Label(title); heading.getStyleClass().add("card-title"); Label description = new Label(subtitle); description.getStyleClass().add("card-subtitle");
-        VBox card = new VBox(10, heading, description, picture, text); if (slider != null) { Label settings = new Label("Период запуска"); settings.getStyleClass().add("settings"); card.getChildren().addAll(settings, slider); }
+        VBox card = new VBox(10, heading, description, picture, text, deviceControls); if (slider != null) { Label settings = new Label("Период запуска"); settings.getStyleClass().add("settings"); card.getChildren().addAll(settings, slider); }
         card.setPrefWidth(290); card.setMinHeight(365); card.setPadding(new Insets(18)); card.setAlignment(Pos.TOP_CENTER); card.getStyleClass().add("card"); return card;
     }
     private void updateStatus() { statusLabel.setText(timeServer.isActive() ? "● Сервер активен" : "● Сервер остановлен"); statusLabel.getStyleClass().removeAll("active", "inactive"); statusLabel.getStyleClass().add(timeServer.isActive() ? "active" : "inactive"); }

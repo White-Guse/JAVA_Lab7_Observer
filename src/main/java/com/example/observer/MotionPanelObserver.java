@@ -10,9 +10,12 @@ public class MotionPanelObserver implements TimeObserver {
     private final Label stateLabel;
     private int period = 20;
     private int seconds;
+    private boolean active;
     public MotionPanelObserver(Polygon arrow, Label stateLabel) { this.arrow = arrow; this.stateLabel = stateLabel; }
     public void setPeriod(int period) { this.period = period; stateLabel.setText("Анимация повторяется через " + period + " секунд"); }
-    @Override public void update() { if (++seconds % period == 0) startAnimation(); }
+    @Override public void update() { if (active && ++seconds % period == 0) startAnimation(); }
+    public void start() { active = true; stateLabel.setText("Анимация движения включена"); }
+    public void stop() { active = false; stateLabel.setText("Анимация движения выключена"); }
     @Override public void reset() {
         seconds = 0;
         arrow.setTranslateX(0);

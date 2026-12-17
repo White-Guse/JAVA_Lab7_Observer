@@ -15,17 +15,22 @@ public class MusicPanelObserver implements TimeObserver {
     private int period = 7;
     private int finishAt = -1;
     private int seconds;
+    private boolean active;
     public MusicPanelObserver(Circle disc, Label stateLabel) { this.disc = disc; this.stateLabel = stateLabel; }
     public void setPeriod(int period) { this.period = period; stateLabel.setText("Клип будет запускаться через " + period + " секунд"); }
     @Override public void update() {
+        if (!active) return;
         seconds++;
         if (seconds % period == 0) {
+            
             playClip(); finishAt = seconds + 3;
         }
         if (seconds == finishAt) {
             disc.setFill(Color.web("#34495e")); disc.setRotate(0); stateLabel.setText("Клип остановлен. Ожидание следующего сигнала.");
         }
     }
+    public void start() { active = true; stateLabel.setText("Музыкальный сигнал включён"); }
+    public void stop() { active = false; stateLabel.setText("Музыкальный сигнал выключен"); }
     @Override public void reset() {
         seconds = 0;
         finishAt = -1;
