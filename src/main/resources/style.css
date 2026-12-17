@@ -1,0 +1,9 @@
+.root { -fx-font-family: "Segoe UI"; -fx-background-color: linear-gradient(to bottom right, #17202a, #273746); }
+.top-panel { -fx-background-color: rgba(15, 25, 35, 0.88); }
+.title { -fx-text-fill: #f7dc6f; -fx-font-size: 24px; -fx-font-weight: bold; }
+.button { -fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: white; -fx-background-radius: 7; }
+.start-button { -fx-background-color: #239b56; }.stop-button { -fx-background-color: #cb4335; }.reset-button { -fx-background-color: #2e86c1; }
+.active { -fx-text-fill: #58d68d; -fx-font-weight: bold; }.inactive { -fx-text-fill: #ec7063; -fx-font-weight: bold; }
+.card { -fx-background-color: rgba(255,255,255,0.93); -fx-background-radius: 14; -fx-border-color: #f4d03f; -fx-border-width: 1.5; -fx-border-radius: 14; }
+.card-title { -fx-text-fill: #1b4f72; -fx-font-size: 15px; -fx-font-weight: bold; }.card-subtitle { -fx-text-fill: #566573; -fx-font-size: 18px; -fx-font-weight: bold; }
+.time-value { -fx-text-fill: #d35400; -fx-font-size: 52px; -fx-font-weight: bold; }.settings { -fx-text-fill: #5d6d7e; -fx-font-size: 12px; }.footer { -fx-text-fill: #d5d8dc; -fx-padding: 14; -fx-font-size: 13px; }
