@@ -19,7 +19,10 @@ public class TimeServer implements Subject {
 
     public void start() { active = true; timer.play(); }
     public void stop() { active = false; timer.pause(); }
-    public void reset() { timeState = 0; notifyAllObservers(); }
+    public void reset() {
+        timeState = 0;
+        for (TimeObserver observer : observers) observer.reset();
+    }
 
     private void tick() { timeState++; notifyAllObservers(); }
     public int getState() { return timeState; }
@@ -27,5 +30,5 @@ public class TimeServer implements Subject {
 
     @Override public void attach(TimeObserver observer) { if (!observers.contains(observer)) observers.add(observer); }
     @Override public void detach(TimeObserver observer) { observers.remove(observer); }
-    @Override public void notifyAllObservers() { for (TimeObserver observer : observers) observer.update(this); }
+    @Override public void notifyAllObservers() { for (TimeObserver observer : observers) observer.update(); }
 }

@@ -14,12 +14,24 @@ public class MusicPanelObserver implements TimeObserver {
     private final Label stateLabel;
     private int period = 7;
     private int finishAt = -1;
+    private int seconds;
     public MusicPanelObserver(Circle disc, Label stateLabel) { this.disc = disc; this.stateLabel = stateLabel; }
     public void setPeriod(int period) { this.period = period; stateLabel.setText("Клип будет запускаться через " + period + " секунд"); }
-    @Override public void update(TimeServer server) {
-        int time = server.getState();
-        if (time > 0 && time % period == 0) { playClip(); finishAt = time + 3; }
-        if (time == finishAt) { disc.setFill(Color.web("#34495e")); disc.setRotate(0); stateLabel.setText("Клип остановлен. Ожидание следующего сигнала."); }
+    @Override public void update() {
+        seconds++;
+        if (seconds % period == 0) {
+            playClip(); finishAt = seconds + 3;
+        }
+        if (seconds == finishAt) {
+            disc.setFill(Color.web("#34495e")); disc.setRotate(0); stateLabel.setText("Клип остановлен. Ожидание следующего сигнала.");
+        }
+    }
+    @Override public void reset() {
+        seconds = 0;
+        finishAt = -1;
+        disc.setFill(Color.web("#34495e"));
+        disc.setRotate(0);
+        stateLabel.setText("Клип будет запускаться через " + period + " секунд");
     }
     private void playClip() {
         Toolkit.getDefaultToolkit().beep();
